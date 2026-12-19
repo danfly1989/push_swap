@@ -16,17 +16,13 @@ void	push_until_three(t_stack **a, t_stack **b)
 {
 	int	value;
 	int	pos_a;
-	int	pos_b;
 	int	size_a;
-	int	size_b;
 
 	while (ft_stack_size(*a) > 3)
 	{
 		value = find_cheapest_push_to_b(*a, *b);
 		pos_a = get_index(*a, value);
-		pos_b = find_position_in_b(*b, value);
 		size_a = ft_stack_size(*a);
-		size_b = ft_stack_size(*b);
 		adjust_stack_a(&pos_a, &size_a, a);
 		pb(a, b);
 		ft_printf("pb\n");

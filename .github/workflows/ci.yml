@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: Build & test (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (-Wall -Wextra -Werror)
+        run: make CC=${{ matrix.cc }}
+
+      - name: Functional tests
+        run: bash tests/run_tests.sh
+
+      - name: Clean rebuild (make re)
+        run: make re CC=${{ matrix.cc }}
+
+  memory-check:
+    name: Memory leaks (valgrind)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+
+      - name: Build
+        run: make
+
+      - name: Run valgrind on valid and invalid inputs
+        run: bash tests/run_tests.sh --valgrind
+
+  norminette:
+    name: Norminette (informational)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install norminette
+        run: pip install norminette
+
+      - name: Check 42 norm on src/
+        run: norminette src
